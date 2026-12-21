@@ -4,6 +4,12 @@ Changelog
 This file contains a brief summary of new features and dependency changes or
 releases, in reverse chronological order.
 
+Unreleased
+----------
+
+* Fixed shell completion failing when ``jq`` is not installed; zsh now shows
+  an install hint and bash returns quietly.
+
 v4.7.0
 ------
 
