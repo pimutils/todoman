@@ -24,6 +24,7 @@ Authors are listed in alphabetical order.
 * Mansimar Kaur <mansimarkaur.mks@gmail.com>
 * Markus Unterwaditzer <markus@unterwaditzer.net>
 * Nicolas Évrard <nicoe@openhex.org>
+* Nishchay Gupta
 * Pascal Wichmann <wichmannpas@gmail.com>
 * Paweł Fertyk <pfertyk@openmailbox.org>
 * Raúl Medina <raulmgcontact@gmail.com>
