@@ -27,8 +27,13 @@ local common_options_category=(
 __todo_check_jq(){
 	# checking if the command jq exists and it's version
 	# credit: http://stackoverflow.com/a/592649/4935114
-	jq_version=$(jq --version 2>/dev/null)
-	if [ ${${jq_version#jq\-}//./} -lt 15 ]; then
+	if ! (( $+commands[jq] )); then
+		_message "we can't complete tasks unless you'll install the latest version of jq: https://stedolan.github.io/jq/"
+		return 1
+	fi
+	local jq_version=$(jq --version 2>/dev/null)
+	local jq_version_number=${${jq_version#jq\-}//./}
+	if [[ ! "$jq_version_number" =~ ^[0-9]+$ ]] || [ "$jq_version_number" -lt 15 ]; then
 		_message "we can't complete tasks unless you'll install the latest version of jq: https://stedolan.github.io/jq/"
 		return 1
     else
