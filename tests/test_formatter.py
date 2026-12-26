@@ -6,6 +6,7 @@ from datetime import datetime
 from datetime import time
 from datetime import timedelta
 
+import py
 import pytest
 import pytz
 from click.testing import CliRunner
@@ -216,3 +217,22 @@ def test_format_multiple_without_list(
     assert not todo.list
     with pytest.raises(ValueError, match="Cannot format todo without a list"):
         default_formatter.compact_multiple([todo])
+
+
+@pytest.mark.parametrize("marker", ["[R] ", ""])
+def test_configured_recurring_marker(
+    runner: CliRunner, create: Callable, config: py.path.local, marker: str
+) -> None:
+    config.write(f"repeat_symbol = {marker!r}\n", "a")
+    create("rec.ics", "UID:recur\nSUMMARY:Water plants\nRRULE:FREQ=DAILY\n")
+    result = runner.invoke(cli, ["list"])
+    assert result.exit_code == 0, result.output
+    assert marker + "Water plants" in result.output
+    assert "⟳" not in result.output
+
+
+def test_default_recurring_marker(runner: CliRunner, create: Callable) -> None:
+    create("rec.ics", "UID:recur\nSUMMARY:Water plants\nRRULE:FREQ=DAILY\n")
+    result = runner.invoke(cli, ["list"])
+    assert result.exit_code == 0, result.output
+    assert "⟳Water plants" in result.output

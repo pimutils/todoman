@@ -263,14 +263,20 @@ class AppContext:
             self.config["date_format"],
             self.config["time_format"],
             self.config["dt_separator"],
+            repeat_symbol=self.config["repeat_symbol"],
         )
 
     @cached_property
     def formatter(self) -> formatters.Formatter:
+        kwargs = {}
+        # The porcelain formatter has no symbol to configure.
+        if self.formatter_class is not formatters.PorcelainFormatter:
+            kwargs["repeat_symbol"] = self.config["repeat_symbol"]
         return self.formatter_class(
             self.config["date_format"],
             self.config["time_format"],
             self.config["dt_separator"],
+            **kwargs,
         )
 
 

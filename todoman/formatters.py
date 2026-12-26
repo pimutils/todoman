@@ -123,7 +123,9 @@ class DefaultFormatter(InteractiveFormatter):
         time_format: str = "%H:%M",
         dt_separator: str = " ",
         tz_override: tzinfo | None = None,
+        repeat_symbol: str = "⟳",
     ) -> None:
+        self.repeat_symbol = repeat_symbol
         self.date_format = date_format
         self.time_format = time_format
         self.dt_separator = dt_separator
@@ -170,7 +172,7 @@ class DefaultFormatter(InteractiveFormatter):
             if due_colour:
                 due = click.style(str(due), fg=due_colour)
 
-            recurring = "⟳" if todo.is_recurring else ""
+            recurring = self.repeat_symbol if todo.is_recurring else ""
 
             if hide_list:
                 summary = f"{todo.summary} {percent}"

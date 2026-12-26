@@ -114,6 +114,13 @@ The string used to separate date and time when displaying and parsing.
         None,
     ),
     ConfigEntry(
+        "repeat_symbol",
+        str,
+        "⟳",
+        "Marker before a recurring task summary. Set to an empty string to hide it.",
+        None,
+    ),
+    ConfigEntry(
         "humanize",
         bool,
         False,
