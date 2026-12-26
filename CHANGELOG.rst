@@ -4,6 +4,12 @@ Changelog
 This file contains a brief summary of new features and dependency changes or
 releases, in reverse chronological order.
 
+v4.8.0
+------
+
+* New ``repeat_symbol`` setting to change or hide the marker shown before
+  recurring tasks.
+
 v4.7.0
 ------
 
