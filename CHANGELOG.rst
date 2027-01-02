@@ -4,6 +4,14 @@ Changelog
 This file contains a brief summary of new features and dependency changes or
 releases, in reverse chronological order.
 
+Unreleased
+----------
+
+* ``todo edit --due ""`` now clears the due date instead of launching the
+  interactive editor. ``--start ""`` and ``--priority ""`` clear those
+  properties the same way, and an explicitly empty value on ``todo new``
+  overrides the configured defaults.
+
 v4.7.0
 ------
 

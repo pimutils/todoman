@@ -546,6 +546,73 @@ def test_edit(runner: CliRunner, default_database: Database, todos: Callable) ->
     assert todo.summary == "Eat paint"
 
 
+def test_edit_clear_due(
+    runner: CliRunner, default_database: Database, todos: Callable
+) -> None:
+    todo = Todo(new=True)
+    todo.list = next(default_database.lists())
+    todo.summary = "Eat paint"
+    todo.due = datetime.datetime(2016, 10, 3)
+    todo.start = datetime.datetime(2016, 10, 1)
+    default_database.save(todo)
+
+    result = runner.invoke(cli, ["edit", "1", "--due", ""])
+    assert not result.exception
+
+    todo = next(todos(status="ANY"))
+    assert todo.due is None
+    assert todo.start == datetime.datetime(2016, 10, 1, tzinfo=tzlocal())
+    assert todo.summary == "Eat paint"
+
+
+def test_edit_clear_start_and_priority(
+    runner: CliRunner, default_database: Database, todos: Callable
+) -> None:
+    todo = Todo(new=True)
+    todo.list = next(default_database.lists())
+    todo.summary = "Eat paint"
+    todo.start = datetime.datetime(2016, 10, 1)
+    todo.priority = 5
+    default_database.save(todo)
+
+    result = runner.invoke(cli, ["edit", "1", "--start", "", "--priority", ""])
+    assert not result.exception
+
+    todo = next(todos(status="ANY"))
+    assert todo.start is None
+    assert todo.priority is None
+
+
+def test_edit_other_property_keeps_due(
+    runner: CliRunner, default_database: Database, todos: Callable
+) -> None:
+    """Editing an unrelated property must not clear the due date."""
+    todo = Todo(new=True)
+    todo.list = next(default_database.lists())
+    todo.summary = "Eat paint"
+    todo.due = datetime.datetime(2016, 10, 3)
+    default_database.save(todo)
+
+    result = runner.invoke(cli, ["edit", "1", "--priority", "high"])
+    assert not result.exception
+
+    todo = next(todos(status="ANY"))
+    assert todo.due == datetime.datetime(2016, 10, 3, tzinfo=tzlocal())
+    assert todo.priority == 4
+
+
+def test_new_empty_due_overrides_default_due(
+    runner: CliRunner, todos: Callable, config: py.path.local
+) -> None:
+    config.write("default_due = 24\n", "a")
+
+    result = runner.invoke(cli, ["new", "-l", "default", "--due", "", "aaa"])
+    assert not result.exception
+
+    todo = next(todos(status="ANY"))
+    assert todo.due is None
+
+
 def test_edit_summary(
     runner: CliRunner, default_database: Database, todos: Callable
 ) -> None:
