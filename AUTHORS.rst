@@ -29,6 +29,7 @@ Authors are listed in alphabetical order.
 * Raúl Medina <raulmgcontact@gmail.com>
 * Rimsha Khan <rimshakhan.rk03@gmail.com>
 * Sakshi Saraswat <saraswatsakshi.121@gmail.com>
+* Shouvik Maji (https://github.com/shouvikkkk)
 * Stephan Weller <stephan.weller@web.de>
 * Styx Meiseles <opensource@0styx0.xyz>
 * Swati Garg <swati4star@gmail.com>

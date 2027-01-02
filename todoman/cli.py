@@ -96,11 +96,18 @@ def _validate_list_param(
     )
 
 
+# Sentinel distinguishing "option not provided" from an explicitly empty
+# value (e.g. ``--due ""``), which clears the property.
+_UNSET = object()
+
+
 def _validate_date_param(
     click_ctx: click.Context,
     param: click.Parameter,
-    val: str,
-) -> date | None:
+    val: str | None,
+) -> date | None | object:
+    if val is None:
+        return _UNSET
     ctx = click_ctx.find_object(AppContext)
     assert ctx, "AppContext must be defined"
     try:
@@ -130,6 +137,18 @@ def _validate_priority_param(
         return ctx.formatter.parse_priority(val)
     except ValueError as e:
         raise click.BadParameter(str(e)) from None
+
+
+def _validate_priority_property_param(
+    click_ctx: click.Context,
+    param: click.Parameter,
+    val: str | None,
+) -> int | None | object:
+    if val is None:
+        return _UNSET
+    if val == "":
+        return None
+    return _validate_priority_param(click_ctx, param, val)
 
 
 def _validate_start_date_param(
@@ -216,8 +235,8 @@ def _todo_property_options(command: Callable) -> Callable:
     )(command)
     click.option(
         "--priority",
-        default="",
-        callback=_validate_priority_param,
+        default=None,
+        callback=_validate_priority_property_param,
         help="Priority for this task",
     )(command)
     click.option("--location", help="The location where this todo takes place.")(
@@ -226,26 +245,36 @@ def _todo_property_options(command: Callable) -> Callable:
     click.option(
         "--due",
         "-d",
-        default="",
+        default=None,
         callback=_validate_date_param,
         help=("Due date of the task, in the format specified in the configuration."),
     )(command)
     click.option(
         "--start",
         "-s",
-        default="",
+        default=None,
         callback=_validate_date_param,
         help="When the task starts.",
     )(command)
 
     @functools.wraps(command)
     def command_wrap(*a, **kw) -> click.Command:
-        kw["todo_properties"] = {
+        properties = {
             key: kw.pop(key) for key in ("due", "start", "location", "priority")
+        }
+        # Only keep properties the user explicitly provided: an explicitly
+        # empty value (e.g. ``--due ""``) clears the property, while an
+        # omitted option must leave it untouched.
+        kw["todo_properties"] = {
+            key: value
+            for key, value in properties.items()
+            if value is not _UNSET and not (key == "location" and value is None)
         }
         # longform is singular since user can pass it multiple times, but
         # in actuality it's plural, so manually changing for #cache.todos.
-        kw["todo_properties"]["categories"] = kw.pop("category")
+        categories = kw.pop("category")
+        if categories:
+            kw["todo_properties"]["categories"] = categories
 
         return command(*a, **kw)
 
@@ -449,8 +478,7 @@ def new(
         todo.priority = default_priority
 
     for key, value in todo_properties.items():
-        if value is not None:
-            setattr(todo, key, value)
+        setattr(todo, key, value)
     todo.summary = " ".join(summary)
 
     if read_description:
@@ -514,9 +542,8 @@ def edit(
 
     changes = False
     for key, value in todo_properties.items():
-        if value is not None and value != []:
-            changes = True
-            setattr(todo, key, value)
+        changes = True
+        setattr(todo, key, value)
 
     if summary is not None:
         changes = True
